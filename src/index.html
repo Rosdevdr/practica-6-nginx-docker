@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hola Mundo — Nginx + Docker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --accent: #00e5ff;
+      --accent2: #7b61ff;
+      --text: #e8e8f0;
+      --muted: #5a5a72;
+      --border: rgba(0,229,255,0.15);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridShift 20s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes gridShift {
+      from { background-position: 0 0; }
+      to   { background-position: 48px 48px; }
+    }
+
+    /* Glowing orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      z-index: 0;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 350px; height: 350px; background: var(--accent2); bottom: -80px; right: -80px; animation-delay: -4s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50%       { transform: translate(30px, 20px); }
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 56px 64px;
+      max-width: 680px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(0,229,255,0.06), 0 24px 80px rgba(0,0,0,0.5);
+      animation: slideUp 0.8s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 32px;
+      animation: slideUp 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* Heading */
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(42px, 7vw, 72px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      animation: slideUp 0.8s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 40px;
+      animation: slideUp 0.8s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* Tech stack pills */
+    .stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 40px;
+      animation: slideUp 0.8s 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .pill:hover {
+      border-color: var(--accent);
+      background: rgba(0,229,255,0.06);
+    }
+    .pill-icon { font-size: 15px; }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 36px 0;
+      animation: slideUp 0.8s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* Terminal block */
+    .terminal {
+      background: #080810;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: left;
+      font-size: 13px;
+      animation: slideUp 0.8s 0.55s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .terminal-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot:nth-child(1) { background: #ff5f57; }
+    .t-dot:nth-child(2) { background: #febc2e; }
+    .t-dot:nth-child(3) { background: #28c840; }
+
+    .terminal-line { margin: 4px 0; }
+    .t-prompt { color: var(--accent2); }
+    .t-cmd    { color: #ffffff; }
+    .t-out    { color: #28c840; }
+    .t-comment{ color: var(--muted); }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      margin-top: 28px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      animation: slideUp 0.8s 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="card">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Servidor activo
+    </div>
+
+    <h1>Hola Mundo</h1>
+
+    <p class="subtitle">
+      Servidor web corriendo con <strong style="color:var(--text)">Nginx</strong> dentro de un contenedor
+      <strong style="color:var(--text)">Docker</strong> —<br/>orquestado con Docker Compose.
+    </p>
+
+    <div class="stack">
+      <span class="pill"><span class="pill-icon">🐳</span> Docker</span>
+      <span class="pill"><span class="pill-icon">📦</span> Docker Compose</span>
+      <span class="pill"><span class="pill-icon">🌐</span> Nginx</span>
+      <span class="pill"><span class="pill-icon">📁</span> Bind Mount</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="t-dot"></div>
+        <div class="t-dot"></div>
+        <div class="t-dot"></div>
+      </div>
+      <div class="terminal-line">
+        <span class="t-prompt">$ </span>
+        <span class="t-cmd">docker compose up -d</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-out">✔ Container nginx-web  Started</span>
+      </div>
+      <div class="terminal-line" style="margin-top:10px">
+        <span class="t-prompt">$ </span>
+        <span class="t-cmd">curl http://localhost:8080</span>
+      </div>
+      <div class="terminal-line">
+        <span class="t-comment"># &lt;!-- ¡Esta página! --&gt;</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>Práctica 6 — Nginx + Docker Compose &nbsp;·&nbsp; 2026</footer>
+
+</body>
+</html>
